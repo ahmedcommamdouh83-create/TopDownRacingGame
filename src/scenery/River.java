@@ -12,11 +12,18 @@ public class River extends SceneryElement {
 
     private final double[][] points;
     private final double width;
+    private final boolean urban;
     private final List<double[]> samples = new ArrayList<>();
 
     public River(double[][] points, double width) {
+        this(points, width, false);
+    }
+
+    /** urban = true draws a city canal with concrete walls instead of sandy banks. */
+    public River(double[][] points, double width, boolean urban) {
         this.points = points;
         this.width = width;
+        this.urban = urban;
         buildSamples();
     }
 
@@ -71,6 +78,10 @@ public class River extends SceneryElement {
     public void draw(GraphicsContext gc) {
         gc.setLineCap(StrokeLineCap.ROUND);
         gc.setLineJoin(StrokeLineJoin.ROUND);
+        if (urban) {
+            drawCanal(gc);
+            return;
+        }
         strokePath(gc, Color.web("#3f8f3a"), width + 30);     // darker grass along the banks
         strokePath(gc, Color.web("#e0cc90"), width + 20);     // sand
         strokePath(gc, Color.web("#a88f5a"), width + 8);      // wet mud
@@ -88,6 +99,24 @@ public class River extends SceneryElement {
             gc.setFill(Color.web("#bdbdbd"));
             gc.fillOval(sx - 2, p[1] - 2, 3, 2);
         }
+    }
+
+    private void drawCanal(GraphicsContext gc) {
+        gc.setLineCap(StrokeLineCap.BUTT);
+        strokePath(gc, Color.web("#5d6266"), width + 26);     // pavement edge
+        strokePath(gc, Color.web("#a8adb2"), width + 20);     // concrete wall top
+        strokePath(gc, Color.web("#6b7176"), width + 8);      // wall face
+        strokePath(gc, Color.web("#1d5a78"), width);          // water
+        strokePath(gc, Color.web("#2f7799"), width * 0.65);
+        strokePath(gc, Color.web("#8fd6ff", 0.25), width * 0.15);
+        // railing posts on both sides
+        for (int i = 3; i < samples.size(); i += 6) {
+            double[] p = samples.get(i);
+            gc.setFill(Color.web("#37474f"));
+            gc.fillRect(p[0] - width / 2 - 11, p[1] - 1.5, 3, 3);
+            gc.fillRect(p[0] + width / 2 + 8, p[1] - 1.5, 3, 3);
+        }
+        gc.setLineCap(StrokeLineCap.ROUND);
     }
 
     @Override

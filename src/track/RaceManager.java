@@ -20,6 +20,7 @@ public class RaceManager {
     private static final double GRASS_GRIP = 0.45;
     private static final double VEHICLE_HITBOX = 26;
     private static final double SCREEN_MARGIN = 14;
+    private static final double CAR_HALF_SIZE = 12;
 
     private final Track track;
     private final List<Player> players;
@@ -78,6 +79,7 @@ public class RaceManager {
         Vehicle v = player.getVehicle();
         v.setSurfaceGrip(track.isOnRoad(v.getX(), v.getY()) ? 1.0 : GRASS_GRIP);
         v.update(dt);
+        keepOnTrack(v);
         keepInsideScreen(v);
 
         Hitbox box = getHitbox(v);
@@ -118,6 +120,33 @@ public class RaceManager {
                 state = RaceState.FINISHED;
             }
         }
+    }
+
+    /**
+     * The road is surrounded by walls: if the vehicle tries to leave the road,
+     * it is pushed back to the edge and slowed down.
+     */
+    private void keepOnTrack(Vehicle v) {
+        double x = v.getX();
+        double y = v.getY();
+        double limit = Track.ROAD_HALF_WIDTH - CAR_HALF_SIZE;
+        double sd = track.signedDistanceToCenterLine(x, y);
+        if (Math.abs(sd) <= limit) {
+            return;
+        }
+        // direction that points away from the centre line
+        double h = 0.5;
+        double gx = (track.signedDistanceToCenterLine(x + h, y) - track.signedDistanceToCenterLine(x - h, y)) / (2 * h);
+        double gy = (track.signedDistanceToCenterLine(x, y + h) - track.signedDistanceToCenterLine(x, y - h)) / (2 * h);
+        double length = Math.hypot(gx, gy);
+        if (length < 1e-6) {
+            return;
+        }
+        gx /= length;
+        gy /= length;
+        double outside = sd - Math.signum(sd) * limit;
+        v.setPosition(x - gx * outside, y - gy * outside);
+        v.scrapeWall();
     }
 
     private void keepInsideScreen(Vehicle v) {
