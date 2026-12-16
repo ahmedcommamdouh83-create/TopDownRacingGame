@@ -158,6 +158,13 @@ public abstract class Vehicle {
         speed = -speed * 0.3;
     }
 
+    /** Called every frame while the vehicle rubs against a track wall. */
+    public void scrapeWall() {
+        if (Math.abs(speed) > maxSpeed * 0.5) {
+            speed *= 0.9;
+        }
+    }
+
     /** Called when the vehicle hits the edge of the screen. */
     public void hitWall() {
         speed = -speed * 0.25;

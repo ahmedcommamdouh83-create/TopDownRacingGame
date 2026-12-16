@@ -4,7 +4,7 @@ package model;
 public class SportsCar extends Vehicle {
 
     public SportsCar(double startX, double startY, double startHeading) {
-        super("Sports Car", 360, 230, 165, startX, startY, startHeading);
+        super("Sports Car", 280, 190, 170, startX, startY, startHeading);
     }
 
     @Override
