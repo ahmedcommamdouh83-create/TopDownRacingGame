@@ -20,8 +20,9 @@ public final class TrackRenderer {
     }
 
     public static void drawBackground(GraphicsContext gc, Track track, Scenery scenery) {
-        drawGrass(gc);
+        drawCityGround(gc);
         scenery.drawWater(gc);
+        drawSidewalks(gc);
         drawRoad(gc, track);
         drawWalls(gc);
         drawBridges(gc, scenery.getRiver());
@@ -30,32 +31,41 @@ public final class TrackRenderer {
         drawBorderFence(gc);
     }
 
-    private static void drawGrass(GraphicsContext gc) {
-        gc.setFill(new LinearGradient(0, 0, 1, 1, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#5cb85c")), new Stop(1, Color.web("#3f9b45"))));
+    /** Concrete city ground with paving joints and stains. */
+    private static void drawCityGround(GraphicsContext gc) {
+        gc.setFill(Color.web("#7d8287"));
         gc.fillRect(0, 0, Track.WIDTH, Track.HEIGHT);
-
-        // mowed stripes
-        for (int i = 0; i < Track.WIDTH; i += 60) {
-            gc.setFill(Color.color(1, 1, 1, (i / 60) % 2 == 0 ? 0.035 : 0));
-            gc.fillRect(i, 0, 60, Track.HEIGHT);
+        gc.setStroke(Color.color(0, 0, 0, 0.08));
+        gc.setLineWidth(1);
+        for (double x = 0; x < Track.WIDTH; x += 24) {
+            gc.strokeLine(x, 0, x, Track.HEIGHT);
         }
-
-        // grass blades and little flowers
-        Random random = new Random(3);
-        gc.setLineCap(StrokeLineCap.ROUND);
-        for (int i = 0; i < 2600; i++) {
+        for (double y = 0; y < Track.HEIGHT; y += 24) {
+            gc.strokeLine(0, y, Track.WIDTH, y);
+        }
+        Random random = new Random(5);
+        for (int i = 0; i < 160; i++) {
             double x = random.nextDouble() * Track.WIDTH;
             double y = random.nextDouble() * Track.HEIGHT;
-            gc.setStroke(random.nextBoolean() ? Color.web("#2f7d32", 0.5) : Color.web("#7ccf6c", 0.45));
-            gc.setLineWidth(1);
-            gc.strokeLine(x, y, x + random.nextDouble() * 2 - 1, y - 3 - random.nextDouble() * 3);
+            double r = 3 + random.nextDouble() * 10;
+            gc.setFill(random.nextBoolean() ? Color.color(0, 0, 0, 0.06) : Color.color(1, 1, 1, 0.05));
+            gc.fillOval(x, y, r * 1.6, r);
         }
-        for (int i = 0; i < 120; i++) {
-            double x = random.nextDouble() * Track.WIDTH;
-            double y = random.nextDouble() * Track.HEIGHT;
-            gc.setFill(random.nextBoolean() ? Color.web("#fff59d", 0.8) : Color.web("#ffffff", 0.7));
-            gc.fillOval(x, y, 2.5, 2.5);
+    }
+
+    /** Light grey sidewalks on both sides of the road. */
+    private static void drawSidewalks(GraphicsContext gc) {
+        double offset = Track.ROAD_HALF_WIDTH + 26;
+        gc.setLineCap(StrokeLineCap.BUTT);
+        for (double side : new double[]{offset, -offset}) {
+            gc.setStroke(Color.web("#5f6469"));
+            strokeLoop(gc, side, 26);
+            gc.setStroke(Color.web("#b9bec3"));
+            strokeLoop(gc, side, 22);
+            gc.setStroke(Color.color(0, 0, 0, 0.15));
+            gc.setLineDashes(1.5, 16);
+            strokeLoop(gc, side, 22);
+            gc.setLineDashes((double[]) null);
         }
     }
 
