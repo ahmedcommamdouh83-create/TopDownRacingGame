@@ -2,6 +2,7 @@ package ui;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.BorderPane;
@@ -72,14 +73,24 @@ public class Hud {
         }
     }
 
-    public Hud(Player p1, Player p2) {
+    public Hud(Player p1, Player p2, Runnable onBackToMenu) {
         panel1 = new PlayerPanel(p1, "#ff5252");
         panel2 = new PlayerPanel(p2, "#448aff");
 
-        timerLabel.setStyle("-fx-text-fill: white; -fx-font-size: 26px; -fx-font-weight: bold; "
+        timerLabel.setStyle("-fx-text-fill: white; -fx-font-size: 22px; -fx-font-weight: bold; "
                 + "-fx-font-family: 'Consolas', 'Monospaced';");
         hintLabel.setStyle("-fx-text-fill: #78909c; -fx-font-size: 11px;");
-        VBox center = new VBox(0, new Label(), timerLabel, hintLabel);
+
+        Button menuButton = new Button("Back to Menu");
+        menuButton.setFocusTraversable(false);    // keyboard keys stay for the players
+        menuButton.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 2 10 2 10;"
+                + "-fx-background-color: #455a64; -fx-text-fill: white; -fx-background-radius: 10;"
+                + "-fx-cursor: hand;");
+        menuButton.setOnAction(e -> onBackToMenu.run());
+        HBox bottomLine = new HBox(10, hintLabel, menuButton);
+        bottomLine.setAlignment(Pos.CENTER);
+
+        VBox center = new VBox(0, new Label(), timerLabel, bottomLine);
         ((Label) center.getChildren().get(0)).setText("RACE TIME");
         center.getChildren().get(0).setStyle("-fx-text-fill: #90a4ae; -fx-font-size: 11px;");
         center.setAlignment(Pos.CENTER);

@@ -64,7 +64,7 @@ public class RaceScreen {
 
         TrackRenderer.drawBackground(background.getGraphicsContext2D(), track, scenery);
 
-        hud = new Hud(player1, player2);
+        hud = new Hud(player1, player2, this::backToMenu);
         winnerOverlay = new WinnerOverlay(this::restart, this::backToMenu);
 
         Pane gameArea = new Pane(background, foreground);

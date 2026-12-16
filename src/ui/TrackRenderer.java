@@ -23,6 +23,7 @@ public final class TrackRenderer {
         drawGrass(gc);
         scenery.drawWater(gc);
         drawRoad(gc, track);
+        drawWalls(gc);
         drawBridges(gc, scenery.getRiver());
         drawStartFinish(gc, track);
         scenery.drawDecorations(gc);
@@ -108,6 +109,23 @@ public final class TrackRenderer {
         gc.setLineDashes(22, 20);
         strokeLoop(gc, 0, 3);
         gc.setLineDashes((double[]) null);
+    }
+
+    /** Metal guard rails on both sides of the road: the cars cannot leave the track. */
+    private static void drawWalls(GraphicsContext gc) {
+        double offset = Track.ROAD_HALF_WIDTH + 12;
+        for (double side : new double[]{offset, -offset}) {
+            gc.setStroke(Color.color(0, 0, 0, 0.3));
+            strokeLoop(gc, side + 2, 6);
+            gc.setStroke(Color.web("#90a4ae"));
+            strokeLoop(gc, side, 5);
+            gc.setStroke(Color.web("#eceff1"));
+            strokeLoop(gc, side - 1, 1.5);
+            gc.setStroke(Color.web("#455a64"));
+            gc.setLineDashes(3, 21);
+            strokeLoop(gc, side, 7);
+            gc.setLineDashes((double[]) null);
+        }
     }
 
     private static void drawBridges(GraphicsContext gc, River river) {
