@@ -4,7 +4,7 @@ package model;
 public class Bike extends Vehicle {
 
     public Bike(double startX, double startY, double startHeading) {
-        super("Bike", 310, 190, 220, startX, startY, startHeading);
+        super("Bike", 240, 160, 210, startX, startY, startHeading);
     }
 
     @Override
