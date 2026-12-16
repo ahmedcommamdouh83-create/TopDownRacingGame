@@ -18,7 +18,7 @@ public final class VehicleRenderer {
         gc.rotate(headingDeg);
         gc.scale(scale, scale);
 
-        double halfLength = type == VehicleType.TRUCK ? 24 : (type == VehicleType.BIKE ? 17 : 20);
+        double halfLength = type == VehicleType.TRUCK ? 24 : (type == VehicleType.BIKE ? 17 : 21);
         if (boosted) {
             drawFlame(gc, halfLength, time);
         }
@@ -52,29 +52,76 @@ public final class VehicleRenderer {
         gc.fillRoundRect(x, y, w, h, 3, 3);
     }
 
+    /** A low, sharp, wedge-shaped supercar. */
     private static void drawSportsCar(GraphicsContext gc, Color color) {
-        gc.setFill(Color.color(0, 0, 0, 0.3));
-        gc.fillRoundRect(-19, -9, 42, 22, 12, 12);
+        double[] bodyX = {23, 17, 2, -16, -21, -21, -16, 2, 17, 23};
+        double[] bodyY = {-3, -9, -11, -11, -8, 8, 11, 11, 9, 3};
 
-        wheel(gc, -15, -12, 9, 4);
-        wheel(gc, 7, -12, 9, 4);
-        wheel(gc, -15, 8, 9, 4);
-        wheel(gc, 7, 8, 9, 4);
+        // shadow
+        double[] shadowX = new double[bodyX.length];
+        double[] shadowY = new double[bodyY.length];
+        for (int i = 0; i < bodyX.length; i++) {
+            shadowX[i] = bodyX[i] + 2;
+            shadowY[i] = bodyY[i] + 3;
+        }
+        gc.setFill(Color.color(0, 0, 0, 0.35));
+        gc.fillPolygon(shadowX, shadowY, bodyX.length);
 
-        gc.setFill(color);
-        gc.fillRoundRect(-20, -10, 40, 20, 12, 12);
+        // wide tyres
+        wheel(gc, -16, -13, 10, 4);
+        wheel(gc, 8, -12.5, 9, 4);
+        wheel(gc, -16, 9, 10, 4);
+        wheel(gc, 8, 8.5, 9, 4);
+
+        // body with darker edges and a lighter top
         gc.setFill(color.darker());
-        gc.fillRoundRect(-23, -11, 5, 22, 3, 3);                  // spoiler
-        gc.setFill(Color.color(1, 1, 1, 0.8));
-        gc.fillRect(-20, -2.2, 40, 4.4);                         // racing stripe
-        gc.setFill(Color.web("#1c2733"));
-        gc.fillRoundRect(2, -7.5, 9, 15, 4, 4);                  // windshield
-        gc.fillRoundRect(-12, -6.5, 6, 13, 3, 3);                // rear window
-        gc.setFill(Color.web("#90caf9", 0.5));
-        gc.fillRect(4, -6, 2, 12);
-        gc.setFill(Color.web("#fff59d"));
-        gc.fillOval(16, -8, 4, 4);                               // headlights
-        gc.fillOval(16, 4, 4, 4);
+        gc.fillPolygon(bodyX, bodyY, bodyX.length);
+        double[] topX = {21, 16, 2, -15, -19, -19, -15, 2, 16, 21};
+        double[] topY = {-2, -7.5, -9.5, -9.5, -7, 7, 9.5, 9.5, 7.5, 2};
+        gc.setFill(color);
+        gc.fillPolygon(topX, topY, topX.length);
+
+        // sharp hood crease
+        gc.setStroke(color.darker());
+        gc.setLineWidth(1);
+        gc.strokeLine(21, 0, 10, 0);
+        gc.strokeLine(19, -2.5, 11, -4.5);
+        gc.strokeLine(19, 2.5, 11, 4.5);
+
+        // angular cabin and glass
+        gc.setFill(Color.web("#111820"));
+        gc.fillPolygon(new double[]{10, 3, -9, -13, -13, -9, 3, 10},
+                new double[]{-4.5, -7, -6.5, -4, 4, 6.5, 7, 4.5}, 8);
+        gc.setFill(Color.web("#90caf9", 0.35));
+        gc.fillPolygon(new double[]{9, 4, 4, 9}, new double[]{-4, -6, 6, 4}, 4);
+
+        // side air intakes
+        gc.setFill(Color.web("#1a1a1a"));
+        gc.fillPolygon(new double[]{-3, -11, -7}, new double[]{-10.5, -10.5, -7.5}, 3);
+        gc.fillPolygon(new double[]{-3, -11, -7}, new double[]{10.5, 10.5, 7.5}, 3);
+
+        // engine cover slats
+        gc.setStroke(Color.web("#1a1a1a"));
+        gc.setLineWidth(1.2);
+        for (int i = 0; i < 4; i++) {
+            double x = -14.5 - i * 1.6;
+            gc.strokeLine(x, -4, x, 4);
+        }
+
+        // mirrors
+        gc.setFill(color.darker());
+        gc.fillOval(4, -13, 4, 3);
+        gc.fillOval(4, 10, 4, 3);
+
+        // slim headlights and tail lights
+        gc.setStroke(Color.web("#fffde7"));
+        gc.setLineWidth(1.6);
+        gc.strokeLine(20, -6.5, 15, -8.5);
+        gc.strokeLine(20, 6.5, 15, 8.5);
+        gc.setStroke(Color.web("#ff5252"));
+        gc.setLineWidth(1.8);
+        gc.strokeLine(-20.5, -7, -20.5, -2.5);
+        gc.strokeLine(-20.5, 2.5, -20.5, 7);
     }
 
     private static void drawTruck(GraphicsContext gc, Color color) {
